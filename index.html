@@ -2508,5 +2508,6 @@ a.ds-credit{display:inline-block;padding:9px 2px;margin:-9px 0}
   var m = /^#tab=(home|live|explore|tools)$/.exec(location.hash);
   if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} var go = function () { try { if (window.switchTab) switchTab(m[1]); } catch (e) {} }; if (document.readyState === 'complete') go(); else addEventListener('load', function () { go(); setTimeout(go, 600); }); }
 })();</script>
+<script src="/offline.js?v=1"></script>
 </body>
 </html>
