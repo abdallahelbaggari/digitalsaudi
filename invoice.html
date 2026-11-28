@@ -57,7 +57,7 @@ h2{font-size:15px;margin:22px 4px 10px}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><img src="/icon-192.png" alt=""><div><b>DIGITALSAUDI</b><small>DigitalSaudi Pay · digitalsaudi.pi</small></div><span class="net" id="net">Pi Mainnet</span></div>
+  <div class="top"><img src="/icon-192.png" alt=""><div><b>DigitalSaudi</b><small>DigitalSaudi Pay · digitalsaudi.pi</small></div><span class="net" id="net">Pi Mainnet</span></div>
   <div id="app"><div class="bad">Loading payment request…</div></div>
   <div class="foot">DigitalSaudi never holds your Pi · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/">Open DigitalSaudi</a></div>
 </div>
@@ -176,7 +176,7 @@ h2{font-size:15px;margin:22px 4px 10px}
     DSReceipt.canvas(spec(tx)).then(function (cv) {
       var url = cv.toDataURL('image/png'), fn = 'DigitalSaudi-receipt-' + tx.hash.slice(0, 8) + '.png';
       $('rimg').innerHTML = '<img alt="Receipt" src="' + url + '">'; $('rd').href = url; $('rd').download = fn;
-      $('rs').onclick = function () { DSReceipt.share(cv, fn, 'DIGITALSAUDI · Verified payment\n' + rec.amount + ' π for ' + (inv.i || 'payment') + '\nReference ' + inv.r + '\nTransaction ' + tx.hash + '\ndigitalsaudi.pi'); };
+      $('rs').onclick = function () { DSReceipt.share(cv, fn, 'DigitalSaudi · Verified payment\n' + rec.amount + ' π for ' + (inv.i || 'payment') + '\nReference ' + inv.r + '\nTransaction ' + tx.hash + '\ndigitalsaudi.pi'); };
     });
   }
   draw();

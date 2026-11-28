@@ -40,11 +40,11 @@
   openReceipt = function (id) {
     var h = inAppList().find(function (x) { return x.id === id; }); if (!h) return;
     DSReceipt.sheet(specApp(h), 'DigitalSaudi-receipt-' + String(h.txid || h.id).slice(0, 8) + '.png',
-      'DIGITALSAUDI · Payment receipt\n' + h.amount + ' π · ' + (h.memo || '') + '\n' + new Date(h.done || h.at).toLocaleString('en-GB') + '\nPayment ID: ' + h.id + (h.txid ? '\nTransaction ID: ' + h.txid : '') + '\ndigitalsaudi.pi');
+      'DigitalSaudi · Payment receipt\n' + h.amount + ' π · ' + (h.memo || '') + '\n' + new Date(h.done || h.at).toLocaleString('en-GB') + '\nPayment ID: ' + h.id + (h.txid ? '\nTransaction ID: ' + h.txid : '') + '\ndigitalsaudi.pi');
   };
   window.dsP2PReceipt = function (h) {
     var r = p2pList().concat(extra).find(function (x) { return x.txid === h; }); if (!r) return toast('Receipt not found on this phone');
-    DSReceipt.sheet(specP2P(r), 'DigitalSaudi-receipt-' + h.slice(0, 8) + '.png', 'DIGITALSAUDI · Verified payment\n' + r.amount + ' π for ' + (r.item || 'payment') + '\nReference ' + r.ref + '\nTransaction ' + h + '\ndigitalsaudi.pi');
+    DSReceipt.sheet(specP2P(r), 'DigitalSaudi-receipt-' + h.slice(0, 8) + '.png', 'DigitalSaudi · Verified payment\n' + r.amount + ' π for ' + (r.item || 'payment') + '\nReference ' + r.ref + '\nTransaction ' + h + '\ndigitalsaudi.pi');
   };
 
   /* ── DigitalSaudi Pay ── */
