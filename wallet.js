@@ -388,23 +388,31 @@
   function valTxt(r) { return r && r.usd ? (r.lr && r.lc && r.lc !== 'USD' ? money(r.amount * r.lr, r.lc) + ' · ' : '') + money(r.amount * r.usd, 'USD') : ''; }
   function rateTxt(r) { return r && r.usd ? '1 π = ' + money(r.usd, 'USD', 4) + (r.lr && r.lc && r.lc !== 'USD' ? ' · ' + money(r.lr, r.lc, r.lr < 1 ? 4 : 2) : '') : ''; }
   function spec(r) {
-    var d = new Date(r.ts), when = [['Date', d.toLocaleDateString(UIL(), { day: 'numeric', month: 'long', year: 'numeric' })], ['Time', d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })]];
+    var d = new Date(r.ts), dt = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     var sub = r.usd ? '≈ ' + money(r.amount * r.usd, 'USD') + (r.lr && r.lc && r.lc !== 'USD' ? ' · ' + money(r.amount * r.lr, r.lc) : '') + ' at payment time' : '';
     var mine = (get('name', '') || '@' + (r.me || me())) + (get('name', '') && (r.me || me()) ? ' (@' + (r.me || me()) + ')' : '');
     var base = { amount: fpi(r.amount), sub: sub, verify: verifyUrl(r), status: { text: '✓  Verified on the Pi blockchain', ok: true } };
-    if (r.kind === 'refund') return Object.assign(base, { title: 'Automatic refund', rows: [['From', 'DigitalSaudi app wallet (automatic)'], ['To', mine], ['Reason', 'Your transfer to ' + r.other + ' could not be delivered'], ['Narration', r.narr || '—'], ['Pi rate', rateTxt(r)], ['Reference', r.pid]].concat(when, [['Network', r.net], ['Your address', r.addr, 1], ['Transaction ID', r.txid, 1]]), thanks: 'Refunded by DigitalSaudi', note: 'Refunded automatically.' });
-    if (r.kind === 'supporter') return Object.assign(base, { title: 'Payment receipt', status: { text: '✓  Completed', ok: true }, rows: [['Paid by', mine], ['For', 'DigitalSaudi Supporter badge'], ['Pi rate', rateTxt(r)], ['Payment ID', r.pid, 1]].concat(when, [['Network', r.net], ['Transaction ID', r.txid, 1]]), thanks: 'Thank you for supporting DigitalSaudi', note: 'The badge supports the app. It gives no reward or financial return.' });
-    var rate = rateTxt(r);
+    var rate = rateTxt(r), desc = r.narr && r.narr !== '—' && String(r.narr).toLowerCase() !== String(r.cat || '').toLowerCase() ? r.narr : '';
+    var chain = function (addrRows) { return [['#', 'Blockchain record'], ['Network', r.net], ['Payment ID', r.pid, 1]].concat(addrRows, [['Transaction ID', r.txid, 1]]); };
+    if (r.kind === 'refund') return Object.assign(base, { title: 'Automatic refund',
+      rows: [['#', 'Parties'], ['From', 'DigitalSaudi app wallet'], ['To', mine], ['#', 'Details'], ['Reason', 'Your transfer to ' + r.other + ' could not be delivered'], ['Description', r.narr && r.narr !== '—' ? r.narr : ''], ['Pi rate', rate], ['Date and time', dt], ['Status', 'Refunded']].concat(chain([['Your address', r.addr, 1]])),
+      thanks: 'Refunded by DigitalSaudi', note: 'The full amount was returned to your Pi wallet automatically.' });
+    if (r.kind === 'supporter') return Object.assign(base, { title: 'Payment receipt', status: { text: '✓  Completed', ok: true },
+      rows: [['#', 'Payment'], ['Paid by', mine], ['For', 'DigitalSaudi Supporter badge'], ['Pi rate', rate], ['Date and time', dt], ['Status', 'Completed']].concat(chain([])),
+      thanks: 'Thank you for supporting DigitalSaudi', note: 'The badge supports the app. It gives no reward or financial return.' });
     if (r.kind === 'wallet') {
       var wi = r.dir === 'in';
       return Object.assign(base, { title: wi ? 'Payment received' : 'Payment receipt',
-        rows: [['From', wi ? short(r.from || r.addr) : mine], ['To', wi ? mine : short(r.addr)], ['Narration', r.narr || '—'], ['Category', wi ? '' : r.cat], ['Value', valTxt(r)], ['Pi rate', rate], ['Paid with', 'Pi Wallet'], ['Reference', r.pid]].concat(when, [['Network', r.net], ['Sender address', r.from, 1], ['Recipient address', wi ? r.to : r.addr, 1], ['Transaction ID', r.txid, 1]]),
-        thanks: wi ? 'Received · verified by DigitalSaudi' : 'Paid · verified by DigitalSaudi', note: 'Paid from Pi Wallet' });
+        rows: [['#', 'Parties'], ['From', wi ? short(r.from || r.addr) : mine], ['To', wi ? mine : short(r.addr)], ['#', 'Payment'], ['Amount', fpi(r.amount) + ' π'], ['Pi rate', rate], ['Paid with', 'Pi Wallet'], ['#', 'Details'], ['Description', desc], ['Category', wi ? '' : r.cat], ['Date and time', dt], ['Status', 'Completed']].concat(chain([['Sender address', r.from, 1], ['Recipient address', wi ? r.to : r.addr, 1]])),
+        thanks: 'Thank you for using DigitalSaudi', note: 'This receipt can be verified at any time on the Pi blockchain.' });
     }
     var inn = r.dir === 'in', fee = inn ? 0 : (r.fee || 0.01), A = r.tk === 'address';
     return Object.assign(base, { title: inn ? 'Transfer received' : 'Transfer receipt',
-      rows: [['From', inn ? r.other : mine], ['To', inn ? mine : (A ? 'Pi wallet address' : r.other)], ['Narration', r.narr || '—'], ['Category', inn ? '' : r.cat], ['Value', valTxt(r)], ['Pi rate', rate]].concat(fee ? [['Blockchain fee', fpi(fee) + ' π'], ['Total paid', fpi(r7(Number(r.amount) + fee)) + ' π']] : [], [['Reference', r.pid]], when, [['Network', r.net], [inn ? 'Your address' : 'Recipient address', r.addr, 1], ['Transaction ID', r.txid, 1]]),
-      thanks: inn ? 'Received with DigitalSaudi' : 'Sent with DigitalSaudi', note: 'Paid in DigitalSaudi' });
+      rows: [['#', 'Parties'], ['From', inn ? r.other : mine], ['To', inn ? mine : (A ? 'Pi wallet address' : r.other)],
+        ['#', 'Payment'], ['Amount', fpi(r.amount) + ' π']].concat(fee ? [['Blockchain fee', fpi(fee) + ' π'], ['Total paid', fpi(r7(Number(r.amount) + fee)) + ' π']] : [], [['Pi rate', rate],
+        ['#', 'Details'], ['Description', desc], ['Category', inn ? '' : r.cat], ['Date and time', dt], ['Status', 'Completed']],
+        chain([[inn ? 'Your address' : 'Recipient address', r.addr, 1]])),
+      thanks: 'Thank you for using DigitalSaudi', note: 'This receipt can be verified at any time on the Pi blockchain.' });
   }
   function fontsReady() { try { return document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve(); } catch (e) { return Promise.resolve(); } }
   function rcName(r) { var d = new Date(r.ts); return 'DigitalSaudi-receipt-' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(r.txid || r.pid || Date.now()).slice(0, 8) + '.jpg'; }

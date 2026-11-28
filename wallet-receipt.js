@@ -71,58 +71,67 @@
   function canvas(r) {
     return Promise.all([loadImg((r.base || '') + 'icon-512.png'), qrImg(r.verify), r.seal != null ? r.seal : getSeal(r.verify)]).then(function (res) {
       var logo = res[0], qr = res[1], code = res[2] || '', tx = (txOf(r.verify) || {}).tx || '';
-      var W = 1080, maxW = W - 120 - 400;
+      var W = 1080, maxW = W - 120 - 450;
       var mx = document.createElement('canvas').getContext('2d');
-      var rows = (r.rows || []).filter(function (x) { return x && x[1] != null && x[1] !== ''; }).map(function (row) {
-        mx.font = row[2] ? '600 26px ' + M : '700 31px ' + F; return { k: row[0], lines: wrap(mx, row[1], maxW), mono: !!row[2] };
+      var rows = (r.rows || []).filter(function (x) { return x && x[1] != null && x[1] !== ''; }).filter(function (x, i, a) { return x[0] !== '#' || (a[i + 1] && a[i + 1][0] !== '#'); }).map(function (row) {
+        if (row[0] === '#') return { sec: row[1] };
+        mx.font = row[2] ? '600 26px ' + M : '700 32px ' + F; return { k: row[0], lines: wrap(mx, row[1], maxW), mono: !!row[2] };
       });
-      var rowsH = rows.reduce(function (a, b) { return a + 86 + (b.lines.length - 1) * 38; }, 0);
+      var rowsH = rows.reduce(function (a, b) { return a + (b.sec ? 84 : 82 + (b.lines.length - 1) * 38); }, 0);
       var QH = r.verify ? 350 : 0, QX = 0, QY = 0;
       var H = 860 + rowsH + QH + 270, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
       x.fillStyle = '#EEF8F3'; x.fillRect(0, 0, W, H);
       x.save(); rr(x, 60, 60, W - 120, H - 120, 44); x.fillStyle = '#FFFFFF'; x.shadowColor = 'rgba(11,44,28,.14)'; x.shadowBlur = 40; x.fill(); x.restore();
-      guilloche(x, 60, 420, W - 120, H - 480, '#21BC71', .07); rosette(x, W / 2, 690, 230, '#997215', .09);
-      x.save(); rr(x, 60, 60, W - 120, 360, 44); x.clip(); var g = x.createLinearGradient(60, 60, W - 60, 420); g.addColorStop(0, '#0E6038'); g.addColorStop(.65, '#21BC71'); g.addColorStop(1, '#997215'); x.fillStyle = g; x.fillRect(60, 60, W - 120, 380);
+      guilloche(x, 60, 420, W - 120, H - 480, '#21BC71', .035); rosette(x, W / 2, 690, 230, '#997215', .06);
+      x.save(); rr(x, 60, 60, W - 120, 360, 44); x.clip(); var g = x.createLinearGradient(60, 60, W - 60, 420); g.addColorStop(0, '#063F27'); g.addColorStop(.6, '#0B7A4B'); g.addColorStop(1, '#A57A12'); x.fillStyle = g; x.fillRect(60, 60, W - 120, 380);
       x.globalAlpha = .08; x.fillStyle = '#E3BD65'; for (var i = 0; i < 9; i++) { x.beginPath(); x.arc(W - 120, 60, 80 + i * 46, 0, Math.PI * 2); x.lineWidth = 2; x.strokeStyle = '#E3BD65'; x.stroke(); } x.globalAlpha = 1; guilloche(x, 60, 60, W - 120, 360, '#FFFFFF', .12); x.restore();
       if (logo) x.drawImage(logo, W / 2 - 75, 104, 150, 150);
       x.textAlign = 'center'; x.fillStyle = '#FFFFFF'; x.font = '700 72px ' + F; x.fillText('DigitalSaudi', W / 2, 334);
-      x.fillStyle = '#E3BD65'; x.font = '700 32px ' + F; x.fillText('digitalsaudi.pi', W / 2, 388);
-      x.fillStyle = '#0B2C1C'; x.font = '800 44px ' + F; x.fillText(r.title || 'Payment receipt', W / 2, 516);
+      x.fillStyle = '#F5C451'; x.font = '700 32px ' + F; x.fillText('digitalsaudi.pi', W / 2, 388);
+      x.fillStyle = '#04170E'; x.font = '800 46px ' + F; x.fillText(r.title || 'Payment receipt', W / 2, 516);
       var st = r.status || { text: '✓  Completed', ok: true }; x.font = '800 29px ' + F; var sw = Math.max(300, x.measureText(st.text).width + 70);
-      x.fillStyle = st.ok ? '#F6F2E7' : '#FFF4E0'; rr(x, W / 2 - sw / 2, 544, sw, 58, 29); x.fill();
-      x.fillStyle = st.ok ? '#8B6819' : '#B26B00'; x.fillText(st.text, W / 2, 584);
-      x.fillStyle = '#0B2C1C'; x.font = '800 116px ' + F; x.fillText(r.amount + ' π', W / 2, 732);
-      if (r.sub) { x.fillStyle = '#64748B'; x.font = '600 31px ' + F; x.fillText(r.sub, W / 2, 784); }
+      x.fillStyle = st.ok ? '#0B7A4B' : '#B26B00'; rr(x, W / 2 - sw / 2, 544, sw, 58, 29); x.fill();
+      x.fillStyle = '#FFFFFF'; x.fillText(st.text, W / 2, 584);
+      x.font = '800 116px ' + F; var aw = x.measureText(r.amount + ' ').width, pw = x.measureText('π').width, ax = W / 2 - (aw + pw) / 2; x.textAlign = 'left'; x.fillStyle = '#04170E'; x.fillText(r.amount + ' ', ax, 732); x.fillStyle = '#A57A12'; x.fillText('π', ax + aw, 732); x.textAlign = 'center';
+      if (r.sub) { x.fillStyle = '#0B7A4B'; x.font = '700 32px ' + F; x.fillText(r.sub, W / 2, 784); }
       var y = 864; x.textAlign = 'left';
+      var first = true;
       rows.forEach(function (row) {
-        x.fillStyle = '#64748B'; x.font = '600 29px ' + F; x.fillText(row.k, 120, y);
-        x.fillStyle = '#0B2C1C'; x.font = row.mono ? '600 26px ' + M : '700 31px ' + F; x.textAlign = 'right';
+        if (row.sec) {
+          if (!first) y += 14; first = false;
+          var sg = x.createLinearGradient(104, 0, W - 104, 0); sg.addColorStop(0, '#0B7A4B'); sg.addColorStop(1, '#0A5C3A'); x.fillStyle = sg; rr(x, 104, y - 42, W - 208, 60, 14); x.fill();
+          x.fillStyle = '#F5C451'; rr(x, 104, y - 42, 8, 60, 4); x.fill();
+          x.fillStyle = '#FFFFFF'; x.font = '800 26px ' + F; x.textAlign = 'left'; x.fillText(String(row.sec).toUpperCase(), 130, y - 3);
+          y += 70; return;
+        }
+        x.fillStyle = '#2F4A3D'; x.font = '700 30px ' + F; x.fillText(row.k, 120, y);
+        x.fillStyle = '#04170E'; x.font = row.mono ? '700 26px ' + M : '800 32px ' + F; x.textAlign = 'right';
         row.lines.forEach(function (l, j) { x.fillText(l, W - 120, y + j * 38); });
-        x.textAlign = 'left'; y += (row.lines.length - 1) * 38 + 34;
-        x.strokeStyle = '#E3EFE9'; x.lineWidth = 2; x.beginPath(); x.moveTo(120, y); x.lineTo(W - 120, y); x.stroke(); y += 52;
+        x.textAlign = 'left'; y += (row.lines.length - 1) * 38 + 30;
+        x.strokeStyle = '#D3E4DA'; x.lineWidth = 2; x.beginPath(); x.moveTo(120, y); x.lineTo(W - 120, y); x.stroke(); y += 52;
       });
       if (r.verify) {
         var by = y - 10;
-        var bh = 310; x.fillStyle = '#EFFEF7'; rr(x, 120, by, W - 240, bh, 26); x.fill(); x.strokeStyle = 'rgba(26,194,113,.35)'; x.lineWidth = 3; x.stroke();
+        var bh = 310; x.fillStyle = '#E3F7EC'; rr(x, 120, by, W - 240, bh, 26); x.fill(); x.strokeStyle = '#0B7A4B'; x.lineWidth = 4; x.stroke();
         if (qr) { var qs = 270; x.fillStyle = '#FFFFFF'; rr(x, 140, by + 20, qs, qs, 18); x.fill(); x.strokeStyle = '#084427'; x.lineWidth = 3; x.stroke(); QX = 140 + (qs - qr.width) / 2; QY = by + 20 + (qs - qr.height) / 2; x.imageSmoothingEnabled = false; x.drawImage(qr, QX, QY); x.imageSmoothingEnabled = true; }
         var tx0 = qr ? 440 : 150; x.textAlign = 'left'; by += 30;
-        x.fillStyle = '#1AC271'; x.font = '800 34px ' + F; x.fillText('Scan to verify', tx0, by + 66);
+        x.fillStyle = '#0B7A4B'; x.font = '800 36px ' + F; x.fillText('Scan to verify', tx0, by + 66);
         if (code) {
-          x.fillStyle = '#64748B'; x.font = '700 21px ' + F; x.fillText('VERIFICATION CODE', tx0, by + 108);
-          x.fillStyle = '#0E6038'; x.font = '700 38px ' + M; x.fillText(code, tx0, by + 152);
-          x.fillStyle = '#475569'; x.font = '500 21px ' + F; wrap(x, 'Must match the code on the verify page.', W - 140 - tx0).slice(0, 1).forEach(function (l) { x.fillText(l, tx0, by + 190); });
+          x.fillStyle = '#2F4A3D'; x.font = '800 21px ' + F; x.fillText('VERIFICATION CODE', tx0, by + 108);
+          x.fillStyle = '#04170E'; x.font = '800 40px ' + M; x.fillText(code, tx0, by + 152);
+          x.fillStyle = '#2F4A3D'; x.font = '600 21px ' + F; wrap(x, 'Must match the code on the verify page.', W - 140 - tx0).slice(0, 1).forEach(function (l) { x.fillText(l, tx0, by + 190); });
         } else {
           x.fillStyle = '#475569'; x.font = '500 25px ' + F;
           wrap(x, 'Checks this payment on the public Pi blockchain. An edited receipt will not match.', W - 140 - tx0).slice(0, 3).forEach(function (l, j) { x.fillText(l, tx0, by + 106 + j * 32); });
         }
         x.textAlign = 'center';
       }
-      x.textAlign = 'center'; x.fillStyle = '#21BC71'; x.font = '800 33px ' + F; x.fillText(r.thanks || 'Thank you for using DigitalSaudi', W / 2, H - 214);
-      x.fillStyle = '#64748B'; x.font = '500 25px ' + F;
+      x.textAlign = 'center'; x.fillStyle = '#0B7A4B'; x.font = '800 34px ' + F; x.fillText(r.thanks || 'Thank you for using DigitalSaudi', W / 2, H - 214);
+      x.fillStyle = '#2F4A3D'; x.font = '600 25px ' + F;
       wrap(x, r.note || 'Check this payment on the Pi blockchain explorer with the Transaction ID.', W - 240).slice(0, 2).forEach(function (l, j) { x.fillText(l, W / 2, H - 164 + j * 32); });
-      x.fillText('© DigitalSaudi ' + new Date().getFullYear() + ' · digitalsaudi.pi', W / 2, H - 92);
+      x.fillText('© ' + new Date().getFullYear() + ' DigitalSaudi · digitalsaudi.pi', W / 2, H - 92);
       var amt = String(r.amount || '').replace(/,/g, '');
-      watermark(x, 60, 420, W - 120, H - 480, 'DIGITALSAUDI · ' + amt + ' π · ' + (code || (tx ? tx.slice(0, 10).toUpperCase() : 'RECEIPT')), .045);
+      watermark(x, 60, 420, W - 120, H - 480, 'DIGITALSAUDI · ' + amt + ' π · ' + (code || (tx ? tx.slice(0, 10).toUpperCase() : 'RECEIPT')), .025);
       var mt = 'DIGITALSAUDI•' + (tx ? tx.toUpperCase() : 'RECEIPT') + '•' + amt + 'π•' + (code ? code + '•' : '');
       microline(x, mt, 84, 82, W - 168); microline(x, mt, 84, H - 70, W - 168); microline(x, mt, 72, 84, H - 168, true); microline(x, mt, W - 72, 84, H - 168, true);
       emblem(x, W - 170, 420, 64);
