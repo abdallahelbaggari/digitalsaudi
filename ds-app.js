@@ -5567,7 +5567,7 @@ function srAllLangs(text){
   showOnboarding = function(){ ovStart(true); };
   // v6.0: the film plays every time the app is opened (once per visit), not only on the very first visit
   let filmSeen = false; try{ filmSeen = sessionStorage.getItem('ds_film_session') === '1'; }catch(e){}
-  if(!filmSeen) ovStart(false);
+  if(!filmSeen){ if(window.BSP && BSP.active) addEventListener('bsp:done', function(){ ovStart(false); }, { once:true }); else ovStart(false); }
   else { document.documentElement.classList.remove('intro-first'); el.classList.add('off'); }
 })();
 
