@@ -1,0 +1,20 @@
+/* DigitalSaudi layout: arrangement only */
+/* home: quick actions inside one card */
+#quickActions.dl-card{background:var(--bg-card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px 8px;row-gap:14px}
+/* service tiles: labels only, even height */
+.ds-dir-t small{display:none!important}
+.ds-dir-t{align-items:center!important;text-align:center!important;justify-content:center;min-height:104px;padding:14px 8px!important}
+/* today strip without the repeated Pi price */
+.now-strip.dl-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.now-strip.dl-2 .now-pi{display:none!important}
+/* profile: grouped rows */
+.dl-g{background:var(--bg-card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:6px}
+.dl-g .row{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important;min-height:58px;animation:none!important}
+.dl-g .row:last-child{border-bottom:0!important}
+.dl-g .row .ic{width:38px;height:38px;flex-basis:38px}
+.dl-g .row .tx small{display:none}
+.dl-g .row .tx small#premStatus{display:block}
+.dl-g .row .tx b{font-size:15px}
+#tab-profile footer.legal a{display:none}
+#tab-profile footer.legal br{display:none}
+#profAuthBtn.dl-end{margin-top:18px}
